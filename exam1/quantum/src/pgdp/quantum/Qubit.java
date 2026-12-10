@@ -1,18 +1,20 @@
 package pgdp.quantum;
 
 public class Qubit {
-    // TODO: add the attributes from the UML diagram.
+    private final ComplexNumber alpha;
+    private final ComplexNumber beta;
 
     public Qubit(ComplexNumber alpha, ComplexNumber beta) {
-        // TODO
+        this.alpha = alpha;
+        this.beta = beta;
     }
 
     public ComplexNumber getAlpha() {
-        throw new UnsupportedOperationException("TODO: getAlpha");
+        return alpha;
     }
 
     public ComplexNumber getBeta() {
-        throw new UnsupportedOperationException("TODO: getBeta");
+        return beta;
     }
 
     @Override

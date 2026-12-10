@@ -18,31 +18,71 @@ public class MyList<T> {
     }
 
     public boolean isEmpty() {
-        throw new UnsupportedOperationException("TODO: isEmpty");
+        return head == null;
     }
 
     public void add(T value) {
-        throw new UnsupportedOperationException("TODO: add");
+        Node<T> node = new Node<>(value, null);
+        if (head == null) {
+            head = node;
+            return;
+        }
+        Node<T> tail = head;
+        while (tail.next != null) {
+            tail = tail.next;
+        }
+        tail.next = node;
     }
 
     public void merge(MyList<T> other) {
-        throw new UnsupportedOperationException("TODO: merge");
+        if (head == null) {
+            head = other.head;
+            return;
+        }
+        Node<T> tail = head;
+        while (tail.next != null) {
+            tail = tail.next;
+        }
+        tail.next = other.head;
     }
 
     public T popHead() {
-        throw new UnsupportedOperationException("TODO: popHead");
+        if (head == null) {
+            return null;
+        }
+        T value = head.value;
+        head = head.next;
+        return value;
     }
 
     public int size() {
-        throw new UnsupportedOperationException("TODO: size");
+        int count = 0;
+        for (Node<T> n = head; n != null; n = n.next) {
+            count++;
+        }
+        return count;
     }
 
     public MyList<T> copy() {
-        throw new UnsupportedOperationException("TODO: copy");
+        MyList<T> result = listFactory.create();
+        for (Node<T> n = head; n != null; n = n.next) {
+            result.add(n.value);
+        }
+        return result;
     }
 
     public Pair<T, MyList<T>> pick(int index) {
-        throw new UnsupportedOperationException("TODO: pick");
+        MyList<T> rest = listFactory.create();
+        T picked = null;
+        int i = 0;
+        for (Node<T> n = head; n != null; n = n.next, i++) {
+            if (i == index) {
+                picked = n.value;
+            } else {
+                rest.add(n.value);
+            }
+        }
+        return new Pair<>(picked, rest);
     }
 
     @Override

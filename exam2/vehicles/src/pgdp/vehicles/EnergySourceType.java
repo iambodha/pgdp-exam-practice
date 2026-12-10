@@ -1,5 +1,6 @@
 package pgdp.vehicles;
 
 public interface EnergySourceType {
-    // TODO
+    @Override
+    String toString();
 }

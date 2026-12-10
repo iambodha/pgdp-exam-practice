@@ -1,13 +1,21 @@
 package pgdp.quantum;
 
 public class Gate {
-    // TODO: add the attributes from the UML diagram.
+    private final ComplexNumber a;
+    private final ComplexNumber b;
+    private final ComplexNumber c;
+    private final ComplexNumber d;
 
     public Gate(ComplexNumber a, ComplexNumber b, ComplexNumber c, ComplexNumber d) {
-        // TODO
+        this.a = a;
+        this.b = b;
+        this.c = c;
+        this.d = d;
     }
 
     public Qubit apply(Qubit qubit) {
-        throw new UnsupportedOperationException("TODO: apply");
+        ComplexNumber alpha = qubit.getAlpha();
+        ComplexNumber beta = qubit.getBeta();
+        return new Qubit(a.multiply(alpha).add(b.multiply(beta)), c.multiply(alpha).add(d.multiply(beta)));
     }
 }

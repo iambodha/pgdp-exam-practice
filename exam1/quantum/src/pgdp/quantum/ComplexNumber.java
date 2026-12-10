@@ -1,26 +1,29 @@
 package pgdp.quantum;
 
 public class ComplexNumber {
-    // TODO: add the attributes from the UML diagram.
+    private final double real;
+    private final double imaginary;
 
     public ComplexNumber(double real, double imaginary) {
-        // TODO
+        this.real = real;
+        this.imaginary = imaginary;
     }
 
     public double getReal() {
-        throw new UnsupportedOperationException("TODO: getReal");
+        return real;
     }
 
     public double getImaginary() {
-        throw new UnsupportedOperationException("TODO: getImaginary");
+        return imaginary;
     }
 
     public ComplexNumber add(ComplexNumber other) {
-        throw new UnsupportedOperationException("TODO: add");
+        return new ComplexNumber(real + other.real, imaginary + other.imaginary);
     }
 
     public ComplexNumber multiply(ComplexNumber other) {
-        throw new UnsupportedOperationException("TODO: multiply");
+        return new ComplexNumber(real * other.real - imaginary * other.imaginary,
+                real * other.imaginary + imaginary * other.real);
     }
 
     @Override

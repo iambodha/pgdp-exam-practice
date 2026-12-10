@@ -1,5 +1,6 @@
 package pgdp.threads;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.function.Function;
@@ -11,42 +12,100 @@ public class Manager {
 
     // 1
     public <T, U> U supplyAndProcessSequentially(Supplier<T> supplier, Function<T, U> function) {
-        throw new UnsupportedOperationException("TODO: supplyAndProcessSequentially");
+        return function.apply(supplier.get());
     }
 
     // 2
     public <T, U> U supplyAndProcessWithThreads(Supplier<T> supplier, Function<T, U> function) throws InterruptedException {
-        throw new UnsupportedOperationException("TODO: supplyAndProcessWithThreads");
+        SupplierJob<T> supply = new SupplierJob<>(supplier);
+        Thread first = new Thread(supply);
+        first.start();
+        first.join();
+        SupplierJob<U> process = new SupplierJob<>(() -> function.apply(supply.getResult()));
+        Thread second = new Thread(process);
+        second.start();
+        second.join();
+        return process.getResult();
     }
 
     // 3
     public <U> List<SupplierJob<U>> getSupplierJobs(List<Supplier<U>> suppliers) {
-        throw new UnsupportedOperationException("TODO: getSupplierJobs");
+        List<SupplierJob<U>> jobs = new ArrayList<>();
+        for (Supplier<U> s : suppliers) {
+            jobs.add(new SupplierJob<>(s));
+        }
+        return jobs;
     }
 
     // 4
     public <U> void executeAllToCompletion(List<SupplierJob<U>> jobs) throws InterruptedException {
-        throw new UnsupportedOperationException("TODO: executeAllToCompletion");
+        List<Thread> threads = new ArrayList<>();
+        for (SupplierJob<U> job : jobs) {
+            Thread t = new Thread(job);
+            threads.add(t);
+            t.start();
+        }
+        for (Thread t : threads) {
+            t.join();
+        }
     }
 
     // 5
     public <U, T> T afterAll(List<Supplier<U>> suppliers, Function<List<U>, T> combinator) throws InterruptedException {
-        throw new UnsupportedOperationException("TODO: afterAll");
+        List<SupplierJob<U>> jobs = getSupplierJobs(suppliers);
+        executeAllToCompletion(jobs);
+        List<U> results = new ArrayList<>();
+        for (SupplierJob<U> job : jobs) {
+            results.add(job.getResult());
+        }
+        return combinator.apply(results);
     }
 
     // 6
     public <T> Supplier<T> wrapWithRelease(InterruptableSupplier<T> supplier) {
-        throw new UnsupportedOperationException("TODO: wrapWithRelease");
+        return () -> {
+            try {
+                return supplier.get();
+            } catch (InterruptedException e) {
+                return null;
+            } finally {
+                semaphore.release();
+            }
+        };
     }
 
     // 7
     public <T> List<SupplierJob<T>> getNotifyingJobs(List<InterruptableSupplier<T>> suppliers) {
-        throw new UnsupportedOperationException("TODO: getNotifyingJobs");
+        List<SupplierJob<T>> jobs = new ArrayList<>();
+        for (InterruptableSupplier<T> s : suppliers) {
+            jobs.add(new SupplierJob<>(wrapWithRelease(s)));
+        }
+        return jobs;
     }
 
     // 8
     public <T> T getFirst(List<InterruptableSupplier<T>> suppliers) throws InterruptedException {
-        throw new UnsupportedOperationException("TODO: getFirst");
+        semaphore.drainPermits();
+        List<SupplierJob<T>> jobs = getNotifyingJobs(suppliers);
+        List<Thread> threads = new ArrayList<>();
+        for (SupplierJob<T> job : jobs) {
+            Thread t = new Thread(job);
+            threads.add(t);
+            t.start();
+        }
+        semaphore.acquire();
+        for (Thread t : threads) {
+            t.interrupt();
+        }
+        for (Thread t : threads) {
+            t.join();
+        }
+        for (SupplierJob<T> job : jobs) {
+            if (job.getResult() != null) {
+                return job.getResult();
+            }
+        }
+        return null;
     }
 
     Semaphore semaphore() {

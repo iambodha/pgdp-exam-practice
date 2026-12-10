@@ -34,22 +34,24 @@ public class BookingSystem {
             return false;
         }
         long minutes = newBooking.getDurationMinutes();
-        if (minutes >= MAX_BOOKING_MINUTES) {
+        if (minutes > MAX_BOOKING_MINUTES) {
             return false;
         }
         long weekly = 0;
         for (Booking b : bookings.getOrDefault(student.getId(), List.of())) {
             weekly += b.getDurationMinutes();
-            if (b.getBegin().isBefore(newBooking.getEnd()) && newBooking.getBegin().isBefore(b.getEnd())) {
+            if (overlaps(b, newBooking)) {
                 return false;
             }
         }
-        if (weekly > MAX_WEEKLY_MINUTES) {
+        if (weekly + minutes > MAX_WEEKLY_MINUTES) {
             return false;
         }
-        for (Booking b : bookings.getOrDefault(student.getId(), List.of())) {
-            if (b.getDeskNumber() == newBooking.getDeskNumber() && overlaps(b, newBooking)) {
-                return false;
+        for (List<Booking> list : bookings.values()) {
+            for (Booking b : list) {
+                if (b.getDeskNumber() == newBooking.getDeskNumber() && overlaps(b, newBooking)) {
+                    return false;
+                }
             }
         }
         bookings.computeIfAbsent(student.getId(), id -> new ArrayList<>()).add(newBooking);
@@ -58,11 +60,11 @@ public class BookingSystem {
 
     public boolean removeBooking(Student student, Booking booking) {
         List<Booking> list = bookings.get(student.getId());
-        if (list == null) {
+        if (list == null || !list.contains(booking)) {
             return false;
         }
         int cancelled = cancellations.getOrDefault(student.getId(), 0);
-        if (cancelled > MAX_CANCELLATIONS) {
+        if (cancelled >= MAX_CANCELLATIONS) {
             return false;
         }
         list.remove(booking);
@@ -73,8 +75,8 @@ public class BookingSystem {
     @SafeVarargs
     public final List<Booking> displayBookings(Student student, Comparator<Booking>... comparator) {
         List<Booking> result = new ArrayList<>(bookings.getOrDefault(student.getId(), List.of()));
-        Comparator<Booking> combined = comparator[comparator.length - 1];
-        for (int i = 0; i < comparator.length - 1; i++) {
+        Comparator<Booking> combined = comparator[0];
+        for (int i = 1; i < comparator.length; i++) {
             combined = combined.thenComparing(comparator[i]);
         }
         result.sort(combined);
@@ -89,12 +91,12 @@ public class BookingSystem {
                 LocalDate date = b.getDate();
                 int day = date.getDayOfMonth();
                 boolean rightDay = date.getYear() == 2025 && date.getMonthValue() == 1
-                        && (day >= 13 && day <= 17);
+                        && (day >= 13 && day <= 15 || day == 17);
                 long minutes = b.getDurationMinutes();
-                boolean rightLength = minutes >= 2 * 60 && minutes < 5 * 60;
+                boolean rightLength = minutes >= 2 * 60 && minutes <= 5 * 60;
                 if (rightDay && rightLength) {
                     filteredBookings.add(b);
-                } else if (rightDay) {
+                } else {
                     otherBookings.add(b);
                 }
             }
@@ -117,7 +119,7 @@ public class BookingSystem {
                 free++;
             }
         }
-        return free > groupSize;
+        return free >= groupSize;
     }
 
     public List<Booking> getFilteredBookings() {

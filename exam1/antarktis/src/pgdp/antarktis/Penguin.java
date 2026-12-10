@@ -1,9 +1,23 @@
 package pgdp.antarktis;
 
 public class Penguin {
+    private static final Huddle HUDDLE = new Huddle();
+    private static int nextId;
+
     private int id;
+    private String favouriteFish;
+    private final Penguin parent1;
+    private final Penguin parent2;
 
     public Penguin() {
+        this(null, null, null);
+    }
+
+    Penguin(Penguin parent1, Penguin parent2, String favouriteFish) {
+        this.id = nextId++;
+        this.parent1 = parent1;
+        this.parent2 = parent2;
+        this.favouriteFish = favouriteFish;
     }
 
     // Do not change this method.
@@ -12,42 +26,46 @@ public class Penguin {
     }
 
     public String getFavouriteFish() {
-        throw new UnsupportedOperationException("TODO: getFavouriteFish");
+        return favouriteFish;
     }
 
     public void setFavouriteFish(String favouriteFish) {
-        throw new UnsupportedOperationException("TODO: setFavouriteFish");
+        this.favouriteFish = favouriteFish;
     }
 
     public Egg mate(Penguin other) {
-        throw new UnsupportedOperationException("TODO: mate");
+        return new Egg(this, other);
     }
 
     public boolean isParentOf(Penguin child) {
-        throw new UnsupportedOperationException("TODO: isParentOf");
+        return child.parent1 == this || child.parent2 == this;
     }
 
     public boolean isChildOf(Penguin parent) {
-        throw new UnsupportedOperationException("TODO: isChildOf");
+        return parent.isParentOf(this);
     }
 
     public boolean isSiblingOf(Penguin sibling) {
-        throw new UnsupportedOperationException("TODO: isSiblingOf");
+        if (sibling == this) {
+            return false;
+        }
+        return (parent1 != null && parent1.isParentOf(sibling)) || (parent2 != null && parent2.isParentOf(sibling));
     }
 
     public boolean isGrandParentOf(Penguin grandChild) {
-        throw new UnsupportedOperationException("TODO: isGrandParentOf");
+        return (grandChild.parent1 != null && isParentOf(grandChild.parent1))
+                || (grandChild.parent2 != null && isParentOf(grandChild.parent2));
     }
 
     public void joinHuddle() {
-        throw new UnsupportedOperationException("TODO: joinHuddle");
+        HUDDLE.increment();
     }
 
     public void leaveHuddle() {
-        throw new UnsupportedOperationException("TODO: leaveHuddle");
+        HUDDLE.decrement();
     }
 
     public Huddle getHuddle() {
-        throw new UnsupportedOperationException("TODO: getHuddle");
+        return HUDDLE;
     }
 }

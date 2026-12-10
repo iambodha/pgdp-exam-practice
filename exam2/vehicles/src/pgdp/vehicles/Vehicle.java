@@ -1,7 +1,6 @@
 package pgdp.vehicles;
 
-// TODO: every vehicle is powered.
-public abstract class Vehicle {
+public abstract class Vehicle implements IsPowered {
     private final int uid;
     private final EnergySourceType[] energySources;
 
@@ -14,7 +13,17 @@ public abstract class Vehicle {
         return uid;
     }
 
-    // TODO: acceptsEnergySource and the abstract method collide.
+    @Override
+    public boolean acceptsEnergySource(EnergySourceType type) {
+        for (EnergySourceType source : energySources) {
+            if (source == type) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public abstract boolean collide(Vehicle other);
 
     @Override
     public String toString() {
