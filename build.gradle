@@ -1,0 +1,48 @@
+subprojects {
+    apply plugin: 'java'
+
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        testImplementation platform('org.junit:junit-bom:5.12.2')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+
+    sourceSets {
+        main.java.srcDirs = ['src']
+        test.java.srcDirs = ['test']
+    }
+
+    tasks.named('test', Test) {
+        group = 'pgdp exam'
+        useJUnitPlatform()
+        ignoreFailures = true
+        outputs.upToDateWhen { false }
+        testLogging {
+            events 'passed', 'failed'
+            exceptionFormat = 'full'
+            showStackTraces = false
+        }
+    }
+}
+
+gradle.ext.tasksPerExam.each { exam, names ->
+    tasks.register(exam) {
+        group = 'pgdp exam'
+        description = "Runs the tests of all three tasks in $exam."
+        dependsOn names.collect { ":$it:test" }
+    }
+}

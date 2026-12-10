@@ -1,0 +1,6 @@
+tasks.named('test', Test) {
+    filter {
+        // Your own playground, not graded.
+        excludeTestsMatching 'pgdp.debug.BehaviorTest'
+    }
+}

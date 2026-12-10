@@ -1,0 +1,20 @@
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'pgdp-exam-practice'
+
+def tasksPerExam = [
+    exam1: ['quantum', 'antarktis', 'tumobile'],
+    exam2: ['vehicles', 'matchings', 'angeln'],
+    exam3: ['threads', 'debug', 'artemis'],
+]
+
+tasksPerExam.each { exam, names ->
+    names.each { name ->
+        include name
+        project(":$name").projectDir = file("$exam/$name")
+    }
+}
+
+gradle.ext.tasksPerExam = tasksPerExam

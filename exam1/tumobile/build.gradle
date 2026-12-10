@@ -1,0 +1,10 @@
+dependencies {
+    // The grader runs your TUMobileTest itself, so it needs the JUnit launcher at compile time.
+    testImplementation 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    filter {
+        excludeTestsMatching 'pgdp.tumobile.TUMobileTest'
+    }
+}
